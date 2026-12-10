@@ -1,0 +1,991 @@
+<!DOCTYPE html>  <html lang="bn">  
+<head>  
+  <meta charset="UTF-8" />  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />  
+  <meta name="theme-color" content="#0f766e" />  
+  <meta name="mobile-web-app-capable" content="yes" />  
+  <meta name="apple-mobile-web-app-capable" content="yes" />  
+  <title>Overtime BD - আমার ওভারটাইম হিসাব</title>  
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f766e'/%3E%3Ctext x='50%25' y='58%25' dominant-baseline='middle' text-anchor='middle' font-size='54'%3E⏱️%3C/text%3E%3C/svg%3E" />  
+  <style>  
+    :root {  
+      --primary: #0f766e;  
+      --primary-dark: #115e59;  
+      --primary-light: #ccfbf1;  
+      --bg: #f1f5f9;  
+      --card: #ffffff;  
+      --text: #0f172a;  
+      --muted: #64748b;  
+      --border: #e2e8f0;  
+      --danger: #dc2626;  
+      --success: #16a34a;  
+      --warning: #d97706;  
+    }  * {  
+  box-sizing: border-box;  
+  margin: 0;  
+  padding: 0;  
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;  
+  -webkit-tap-highlight-color: transparent;  
+}  
+
+body {  
+  background-color: var(--bg);  
+  color: var(--text);  
+  padding-bottom: 84px;  
+}  
+
+header {  
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));  
+  color: white;  
+  padding: 16px;  
+  text-align: center;  
+  position: sticky;  
+  top: 0;  
+  z-index: 20;  
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);  
+}  
+
+header h1 {  
+  font-size: 1.3rem;  
+  font-weight: 700;  
+}  
+
+header p {  
+  font-size: 0.8rem;  
+  opacity: 0.9;  
+  margin-top: 2px;  
+}  
+
+.container {  
+  max-width: 560px;  
+  margin: 14px auto;  
+  padding: 0 12px;  
+}  
+
+.card {  
+  background: var(--card);  
+  border-radius: 14px;  
+  padding: 16px;  
+  margin-bottom: 14px;  
+  border: 1px solid var(--border);  
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);  
+}  
+
+.card-title {  
+  font-size: 1.02rem;  
+  font-weight: 700;  
+  color: var(--primary-dark);  
+  margin-bottom: 12px;  
+  display: flex;  
+  justify-content: space-between;  
+  align-items: center;  
+}  
+
+.month-nav {  
+  display: flex;  
+  justify-content: space-between;  
+  align-items: center;  
+  background: #f8fafc;  
+  border: 1px solid var(--border);  
+  border-radius: 10px;  
+  padding: 6px 10px;  
+  margin-bottom: 12px;  
+}  
+
+.month-btn {  
+  background: white;  
+  border: 1px solid var(--border);  
+  width: 36px;  
+  height: 36px;  
+  border-radius: 8px;  
+  font-size: 1.1rem;  
+  font-weight: 700;  
+  cursor: pointer;  
+  color: var(--primary-dark);  
+}  
+
+.month-label {  
+  font-weight: 700;  
+  font-size: 1rem;  
+  color: var(--text);  
+}  
+
+.summary-grid {  
+  display: grid;  
+  grid-template-columns: repeat(2, 1fr);  
+  gap: 10px;  
+}  
+
+.stat-box {  
+  background: #f8fafc;  
+  border: 1px solid var(--border);  
+  border-radius: 10px;  
+  padding: 10px 12px;  
+}  
+
+.stat-box.highlight {  
+  grid-column: span 2;  
+  background: #ecfdf5;  
+  border-color: #a7f3d0;  
+}  
+
+.stat-label {  
+  font-size: 0.76rem;  
+  color: var(--muted);  
+  margin-bottom: 3px;  
+}  
+
+.stat-value {  
+  font-size: 1.12rem;  
+  font-weight: 700;  
+}  
+
+.stat-box.highlight .stat-value {  
+  font-size: 1.5rem;  
+  color: var(--primary-dark);  
+}  
+
+.action-row {  
+  display: grid;  
+  grid-template-columns: 1fr 1fr;  
+  gap: 8px;  
+  margin-top: 12px;  
+}  
+
+.form-group {  
+  margin-bottom: 12px;  
+}  
+
+label {  
+  display: block;  
+  font-size: 0.84rem;  
+  font-weight: 600;  
+  margin-bottom: 5px;  
+  color: var(--text);  
+}  
+
+input[type="text"],  
+input[type="number"],  
+input[type="date"] {  
+  width: 100%;  
+  padding: 11px 12px;  
+  border: 1px solid #cbd5e1;  
+  border-radius: 10px;  
+  font-size: 16px;  
+  outline: none;  
+  background: #fff;  
+}  
+
+input:focus {  
+  border-color: var(--primary);  
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);  
+}  
+
+input:disabled {  
+  background: #f1f5f9;  
+  color: #94a3b8;  
+}  
+
+.checkbox-group {  
+  display: flex;  
+  flex-wrap: wrap;  
+  gap: 12px;  
+  margin: 12px 0;  
+}  
+
+.check-pill {  
+  display: flex;  
+  align-items: center;  
+  gap: 7px;  
+  padding: 8px 12px;  
+  border: 1px solid var(--border);  
+  border-radius: 10px;  
+  font-size: 0.9rem;  
+  font-weight: 600;  
+  cursor: pointer;  
+  background: #f8fafc;  
+}  
+
+.check-pill input {  
+  width: 18px;  
+  height: 18px;  
+  accent-color: var(--primary);  
+}  
+
+.check-pill.danger {  
+  color: var(--danger);  
+  border-color: #fecaca;  
+  background: #fef2f2;  
+}  
+
+.btn {  
+  width: 100%;  
+  min-height: 44px;  
+  padding: 10px 14px;  
+  border: none;  
+  border-radius: 10px;  
+  font-size: 0.94rem;  
+  font-weight: 600;  
+  cursor: pointer;  
+  display: inline-flex;  
+  align-items: center;  
+  justify-content: center;  
+  gap: 6px;  
+}  
+
+.btn-primary {  
+  background: var(--primary);  
+  color: white;  
+}  
+
+.btn-primary:active {  
+  background: var(--primary-dark);  
+}  
+
+.btn-outline {  
+  background: white;  
+  border: 1px solid var(--primary);  
+  color: var(--primary);  
+}  
+
+.btn-gray {  
+  background: #e2e8f0;  
+  color: #334155;  
+}  
+
+.btn-sm {  
+  min-height: 32px;  
+  padding: 4px 10px;  
+  font-size: 0.78rem;  
+  width: auto;  
+  border-radius: 7px;  
+}  
+
+.btn-danger-soft {  
+  background: #fee2e2;  
+  color: var(--danger);  
+}  
+
+.btn-edit-soft {  
+  background: #e0f2fe;  
+  color: #0369a1;  
+}  
+
+.entry-list {  
+  display: flex;  
+  flex-direction: column;  
+  gap: 10px;  
+}  
+
+.entry-item {  
+  display: flex;  
+  justify-content: space-between;  
+  align-items: center;  
+  gap: 10px;  
+  padding: 12px;  
+  border-radius: 12px;  
+  border: 1px solid var(--border);  
+  background: white;  
+}  
+
+.entry-item.absent {  
+  background: #fef2f2;  
+  border-color: #fecaca;  
+}  
+
+.entry-date {  
+  font-weight: 700;  
+  font-size: 0.94rem;  
+}  
+
+.entry-note {  
+  font-size: 0.8rem;  
+  color: var(--muted);  
+  margin-top: 4px;  
+  word-break: break-word;  
+}  
+
+.badge {  
+  display: inline-block;  
+  padding: 2px 7px;  
+  border-radius: 6px;  
+  font-size: 0.74rem;  
+  font-weight: 600;  
+  margin-right: 4px;  
+  margin-top: 4px;  
+}  
+
+.badge-ot { background: var(--primary-light); color: var(--primary-dark); }  
+.badge-tiffin { background: #fef3c7; color: #b45309; }  
+.badge-night { background: #e0e7ff; color: #4338ca; }  
+.badge-absent { background: #fee2e2; color: var(--danger); }  
+
+.entry-right {  
+  text-align: right;  
+  flex-shrink: 0;  
+}  
+
+.entry-amount {  
+  font-weight: 700;  
+  font-size: 1rem;  
+  color: var(--primary-dark);  
+  margin-bottom: 6px;  
+}  
+
+.entry-actions {  
+  display: flex;  
+  gap: 6px;  
+  justify-content: flex-end;  
+}  
+
+.hint {  
+  font-size: 0.76rem;  
+  color: var(--muted);  
+  margin-top: 4px;  
+}  
+
+.hidden {  
+  display: none !important;  
+}  
+
+/* Bottom Navigation */  
+.bottom-nav {  
+  position: fixed;  
+  bottom: 0;  
+  left: 0;  
+  right: 0;  
+  background: white;  
+  border-top: 1px solid var(--border);  
+  display: flex;  
+  justify-content: space-around;  
+  padding: 6px 0 8px;  
+  z-index: 30;  
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);  
+}  
+
+.nav-item {  
+  flex: 1;  
+  border: none;  
+  background: transparent;  
+  display: flex;  
+  flex-direction: column;  
+  align-items: center;  
+  gap: 3px;  
+  font-size: 0.78rem;  
+  font-weight: 600;  
+  color: var(--muted);  
+  cursor: pointer;  
+  padding: 4px 0;  
+}  
+
+.nav-item.active {  
+  color: var(--primary);  
+}  
+
+.nav-icon {  
+  font-size: 1.25rem;  
+}  
+
+/* Toast */  
+.toast {  
+  position: fixed;  
+  bottom: 78px;  
+  left: 50%;  
+  transform: translateX(-50%);  
+  background: #1e293b;  
+  color: white;  
+  padding: 10px 16px;  
+  border-radius: 10px;  
+  font-size: 0.88rem;  
+  z-index: 50;  
+  opacity: 0;  
+  pointer-events: none;  
+  transition: opacity 0.25s;  
+  max-width: 90%;  
+  text-align: center;  
+}  
+
+.toast.show {  
+  opacity: 1;  
+}  
+
+@media print {  
+  header, .bottom-nav, #entry-form-card, .action-row, .entry-actions, #tab-settings, .month-btn {  
+    display: none !important;  
+  }  
+  body { background: white; padding-bottom: 0; }  
+  #tab-home, #tab-history { display: block !important; }  
+  .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }  
+}
+
+  </style>  
+</head>  
+<body>    <header>  
+    <h1>⏱️ Overtime BD</h1>  
+    <p>সহজ ওভারটাইম ও মাসিক বেতন হিসাব (বাংলাদেশ)</p>  
+  </header>    <div class="container">  <!-- TAB 1: HOME (Summary + Add Entry) -->  
+<section id="tab-home">  
+  <div class="card">  
+    <div class="month-nav">  
+      <button class="month-btn" onclick="changeMonth(-1)" aria-label="আগের মাস">‹</button>  
+      <div class="month-label" id="monthLabel">মাস</div>  
+      <button class="month-btn" onclick="changeMonth(1)" aria-label="পরের মাস">›</button>  
+    </div>  
+
+    <div class="summary-grid">  
+      <div class="stat-box">  
+        <div class="stat-label">মোট ওভারটাইম</div>  
+        <div class="stat-value" id="sumOtHours">0 ঘণ্টা</div>  
+      </div>  
+      <div class="stat-box">  
+        <div class="stat-label">ওভারটাইম টাকা</div>  
+        <div class="stat-value" id="sumOtPay">৳ 0</div>  
+      </div>  
+      <div class="stat-box">  
+        <div class="stat-label">টিফিন ও নাইট বিল</div>  
+        <div class="stat-value" id="sumAllowances">৳ 0</div>  
+      </div>  
+      <div class="stat-box">  
+        <div class="stat-label">হাজিরা বোনাস / অনুপস্থিত</div>  
+        <div class="stat-value" id="sumBonusAbsent" style="font-size: 0.96rem;">৳ 0</div>  
+      </div>  
+      <div class="stat-box highlight">  
+        <div class="stat-label">মাস শেষে আনুমানিক মোট প্রাপ্য বেতন</div>  
+        <div class="stat-value" id="sumTotalSalary">৳ 0</div>  
+      </div>  
+    </div>  
+
+    <div class="action-row">  
+      <button class="btn btn-outline" onclick="copyMonthlyReport()">📋 হিসাব কপি</button>  
+      <button class="btn btn-outline" onclick="window.print()">📄 PDF / প্রিন্ট</button>  
+    </div>  
+  </div>  
+
+  <!-- Entry Form -->  
+  <div class="card" id="entry-form-card">  
+    <div class="card-title">  
+      <span id="formTitle">নতুন ওভারটাইম যোগ করুন</span>  
+      <button type="button" id="cancelEditBtn" class="btn btn-sm btn-gray hidden" onclick="cancelEdit()">বাতিল</button>  
+    </div>  
+
+    <form id="entryForm" onsubmit="saveEntry(event)">  
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">  
+        <div class="form-group">  
+          <label for="entryDate">তারিখ</label>  
+          <input type="date" id="entryDate" required />  
+        </div>  
+        <div class="form-group">  
+          <label for="otHours">ওভারটাইম (ঘণ্টা)</label>  
+          <input type="number" id="otHours" step="0.25" min="0" max="20" value="2" required />  
+        </div>  
+      </div>  
+
+      <div class="checkbox-group">  
+        <label class="check-pill">  
+          <input type="checkbox" id="hasTiffin" /> টিফিন বিল  
+        </label>  
+        <label class="check-pill">  
+          <input type="checkbox" id="hasNight" /> নাইট বিল  
+        </label>  
+        <label class="check-pill danger">  
+          <input type="checkbox" id="isAbsent" onchange="toggleAbsent()" /> অনুপস্থিত  
+        </label>  
+      </div>  
+
+      <div class="form-group">  
+        <label for="entryNote">মন্তব্য (ঐচ্ছিক)</label>  
+        <input type="text" id="entryNote" placeholder="যেমন: শিপমেন্ট / অতিরিক্ত ডিউটি" />  
+      </div>  
+
+      <button type="submit" class="btn btn-primary" id="submitEntryBtn">💾 সেভ করুন</button>  
+    </form>  
+  </div>  
+</section>  
+
+<!-- TAB 2: HISTORY -->  
+<section id="tab-history" class="hidden">  
+  <div class="card">  
+    <div class="month-nav">  
+      <button class="month-btn" onclick="changeMonth(-1)">‹</button>  
+      <div class="month-label" id="monthLabelHistory">মাস</div>  
+      <button class="month-btn" onclick="changeMonth(1)">›</button>  
+    </div>  
+    <div class="card-title">  
+      <span>দৈনিক রেকর্ড</span>  
+      <span id="recordCount" style="font-size: 0.84rem; color: var(--muted);">0 টি</span>  
+    </div>  
+    <div id="entryList" class="entry-list"></div>  
+  </div>  
+</section>  
+
+<!-- TAB 3: SETTINGS -->  
+<section id="tab-settings" class="hidden">  
+  <div class="card">  
+    <div class="card-title">বেতন ও ওভারটাইম রেট সেটিংস</div>  
+    <form id="settingsForm" onsubmit="saveSettings(event)">  
+      <div class="form-group">  
+        <label for="grossSalary">মোট বেতন / Gross Salary (৳)</label>  
+        <input type="number" id="grossSalary" min="0" required />  
+      </div>  
+
+      <div class="form-group">  
+        <label for="basicSalary">মূল বেতন / Basic Salary (৳)</label>  
+        <input type="number" id="basicSalary" min="0" oninput="autoCalcOtRate()" required />  
+        <div class="hint">বাংলাদেশ শ্রম আইন: OT রেট = (Basic ÷ 208) × 2</div>  
+      </div>  
+
+      <div class="form-group">  
+        <label for="otRate">ঘণ্টাপ্রতি ওভারটাইম রেট (৳)</label>  
+        <input type="number" id="otRate" step="0.01" min="0" required />  
+        <div class="hint">Basic দিলে অটোমেটিক হিসাব হবে, চাইলে পরিবর্তন করতে পারবেন।</div>  
+      </div>  
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">  
+        <div class="form-group">  
+          <label for="tiffinRate">টিফিন বিল (প্রতিদিন ৳)</label>  
+          <input type="number" id="tiffinRate" min="0" required />  
+        </div>  
+        <div class="form-group">  
+          <label for="nightRate">নাইট বিল (প্রতি রাত ৳)</label>  
+          <input type="number" id="nightRate" min="0" required />  
+        </div>  
+      </div>  
+
+      <div class="form-group">  
+        <label for="attendanceBonus">মাসিক হাজিরা বোনাস (৳)</label>  
+        <input type="number" id="attendanceBonus" min="0" required />  
+        <div class="hint">মাসে ১ দিন অনুপস্থিত থাকলে হাজিরা বোনাস কাটা যাবে ও মূল বেতন থেকে (Basic ÷ 30) হারে কর্তন হবে।</div>  
+      </div>  
+
+      <button type="submit" class="btn btn-primary">✅ সেটিংস সেভ করুন</button>  
+    </form>  
+  </div>  
+
+  <div class="card">  
+    <div class="card-title">ডেটা ব্যাকআপ ও রিস্টোর</div>  
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">  
+      <button class="btn btn-outline" onclick="exportBackup()">⬇️ ব্যাকআপ নিন</button>  
+      <label class="btn btn-gray" style="margin: 0; cursor: pointer;">  
+        ⬆️ রিস্টোর করুন  
+        <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />  
+      </label>  
+    </div>  
+    <button class="btn btn-danger-soft" style="margin-top: 10px;" onclick="resetAllData()">🗑️ সব ডেটা মুছে ফেলুন</button>  
+  </div>  
+</section>
+
+  </div>    <!-- Bottom Navigation -->    <nav class="bottom-nav">  
+    <button class="nav-item active" onclick="switchTab('home', this)">  
+      <span class="nav-icon">🧮</span>  
+      <span>হিসাব</span>  
+    </button>  
+    <button class="nav-item" onclick="switchTab('history', this)">  
+      <span class="nav-icon">📋</span>  
+      <span>রেকর্ড</span>  
+    </button>  
+    <button class="nav-item" onclick="switchTab('settings', this)">  
+      <span class="nav-icon">⚙️</span>  
+      <span>সেটিংস</span>  
+    </button>  
+  </nav>    <div id="toast" class="toast"></div>    <script>  
+    const SETTINGS_KEY = 'overtime_bd_settings';  
+    const ENTRIES_KEY = 'overtime_bd_entries';  
+  
+    const defaultSettings = {  
+      grossSalary: 12500,  
+      basicSalary: 6700,  
+      otRate: 64.42,  
+      tiffinRate: 50,  
+      nightRate: 100,  
+      attendanceBonus: 500  
+    };  
+  
+    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || { ...defaultSettings };  
+    let entries = JSON.parse(localStorage.getItem(ENTRIES_KEY)) || [];  
+    let editingId = null;  
+  
+    const now = new Date();  
+    let currentYear = now.getFullYear();  
+    let currentMonth = now.getMonth(); // 0-11  
+  
+    const bnMonths = [  
+      'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',  
+      'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'  
+    ];  
+  
+    function setTodayDateInput() {  
+      const d = new Date();  
+      const yyyy = d.getFullYear();  
+      const mm = String(d.getMonth() + 1).padStart(2, '0');  
+      const dd = String(d.getDate()).padStart(2, '0');  
+      document.getElementById('entryDate').value = `${yyyy}-${mm}-${dd}`;  
+    }  
+  
+    function showToast(msg) {  
+      const t = document.getElementById('toast');  
+      t.textContent = msg;  
+      t.classList.add('show');  
+      setTimeout(() => t.classList.remove('show'), 2600);  
+    }  
+  
+    function switchTab(tab, btn) {  
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));  
+      if (btn) btn.classList.add('active');  
+  
+      document.getElementById('tab-home').classList.toggle('hidden', tab !== 'home');  
+      document.getElementById('tab-history').classList.toggle('hidden', tab !== 'history');  
+      document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');  
+      window.scrollTo({ top: 0, behavior: 'smooth' });  
+    }  
+  
+    function changeMonth(delta) {  
+      currentMonth += delta;  
+      if (currentMonth < 0) {  
+        currentMonth = 11;  
+        currentYear--;  
+      } else if (currentMonth > 11) {  
+        currentMonth = 0;  
+        currentYear++;  
+      }  
+      renderAll();  
+    }  
+  
+    function getSelectedMonthKey() {  
+      return `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;  
+    }  
+  
+    function getSelectedMonthTitle() {  
+      return `${bnMonths[currentMonth]} ${currentYear}`;  
+    }  
+  
+    function loadSettingsForm() {  
+      document.getElementById('grossSalary').value = settings.grossSalary;  
+      document.getElementById('basicSalary').value = settings.basicSalary;  
+      document.getElementById('otRate').value = settings.otRate;  
+      document.getElementById('tiffinRate').value = settings.tiffinRate;  
+      document.getElementById('nightRate').value = settings.nightRate;  
+      document.getElementById('attendanceBonus').value = settings.attendanceBonus;  
+    }  
+  
+    function autoCalcOtRate() {  
+      const basic = parseFloat(document.getElementById('basicSalary').value) || 0;  
+      document.getElementById('otRate').value = ((basic / 208) * 2).toFixed(2);  
+    }  
+  
+    function saveSettings(e) {  
+      e.preventDefault();  
+      settings = {  
+        grossSalary: parseFloat(document.getElementById('grossSalary').value) || 0,  
+        basicSalary: parseFloat(document.getElementById('basicSalary').value) || 0,  
+        otRate: parseFloat(document.getElementById('otRate').value) || 0,  
+        tiffinRate: parseFloat(document.getElementById('tiffinRate').value) || 0,  
+        nightRate: parseFloat(document.getElementById('nightRate').value) || 0,  
+        attendanceBonus: parseFloat(document.getElementById('attendanceBonus').value) || 0  
+      };  
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));  
+      renderAll();  
+      showToast('বেতন সেটিংস সেভ হয়েছে!');  
+    }  
+  
+    function toggleAbsent() {  
+      const isAbsent = document.getElementById('isAbsent').checked;  
+      const otInput = document.getElementById('otHours');  
+      const tiffin = document.getElementById('hasTiffin');  
+      const night = document.getElementById('hasNight');  
+  
+      if (isAbsent) {  
+        otInput.value = 0;  
+        otInput.disabled = true;  
+        tiffin.checked = false;  
+        tiffin.disabled = true;  
+        night.checked = false;  
+        night.disabled = true;  
+      } else {  
+        otInput.disabled = false;  
+        if (parseFloat(otInput.value) === 0) otInput.value = 2;  
+        tiffin.disabled = false;  
+        night.disabled = false;  
+      }  
+    }  
+  
+    function saveEntry(e) {  
+      e.preventDefault();  
+      const date = document.getElementById('entryDate').value;  
+      const isAbsent = document.getElementById('isAbsent').checked;  
+      const otHours = isAbsent ? 0 : (parseFloat(document.getElementById('otHours').value) || 0);  
+      const hasTiffin = !isAbsent && document.getElementById('hasTiffin').checked;  
+      const hasNight = !isAbsent && document.getElementById('hasNight').checked;  
+      const note = document.getElementById('entryNote').value.trim();  
+  
+      if (editingId !== null) {  
+        const idx = entries.findIndex(item => item.id === editingId);  
+        if (idx !== -1) {  
+          entries[idx] = { id: editingId, date, otHours, hasTiffin, hasNight, isAbsent, note };  
+        }  
+        showToast('রেকর্ড আপডেট হয়েছে!');  
+        cancelEdit();  
+      } else {  
+        entries.push({  
+          id: Date.now(),  
+          date,  
+          otHours,  
+          hasTiffin,  
+          hasNight,  
+          isAbsent,  
+          note  
+        });  
+        showToast('নতুন ওভারটাইম সেভ হয়েছে!');  
+        resetEntryForm();  
+      }  
+  
+      entries.sort((a, b) => b.date.localeCompare(a.date));  
+      localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));  
+  
+      const parts = date.split('-');  
+      currentYear = parseInt(parts[0], 10);  
+      currentMonth = parseInt(parts[1], 10) - 1;  
+      renderAll();  
+    }  
+  
+    function resetEntryForm() {  
+      setTodayDateInput();  
+      document.getElementById('isAbsent').checked = false;  
+      document.getElementById('otHours').disabled = false;  
+      document.getElementById('otHours').value = 2;  
+      document.getElementById('hasTiffin').disabled = false;  
+      document.getElementById('hasTiffin').checked = false;  
+      document.getElementById('hasNight').disabled = false;  
+      document.getElementById('hasNight').checked = false;  
+      document.getElementById('entryNote').value = '';  
+    }  
+  
+    function editEntry(id) {  
+      const item = entries.find(x => x.id === id);  
+      if (!item) return;  
+  
+      editingId = id;  
+      document.getElementById('formTitle').textContent = 'রেকর্ড এডিট করুন';  
+      document.getElementById('submitEntryBtn').textContent = '✅ আপডেট করুন';  
+      document.getElementById('cancelEditBtn').classList.remove('hidden');  
+  
+      document.getElementById('entryDate').value = item.date;  
+      document.getElementById('isAbsent').checked = item.isAbsent;  
+      toggleAbsent();  
+      document.getElementById('otHours').value = item.otHours;  
+      document.getElementById('hasTiffin').checked = item.hasTiffin;  
+      document.getElementById('hasNight').checked = item.hasNight;  
+      document.getElementById('entryNote').value = item.note || '';  
+  
+      switchTab('home', document.querySelectorAll('.nav-item')[0]);  
+      setTimeout(() => {  
+        document.getElementById('entry-form-card').scrollIntoView({ behavior: 'smooth' });  
+      }, 100);  
+    }  
+  
+    function cancelEdit() {  
+      editingId = null;  
+      document.getElementById('formTitle').textContent = 'নতুন ওভারটাইম যোগ করুন';  
+      document.getElementById('submitEntryBtn').textContent = '💾 সেভ করুন';  
+      document.getElementById('cancelEditBtn').classList.add('hidden');  
+      resetEntryForm();  
+    }  
+  
+    function deleteEntry(id) {  
+      if (confirm('এই রেকর্ডটি মুছে ফেলতে চান?')) {  
+        entries = entries.filter(item => item.id !== id);  
+        localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));  
+        if (editingId === id) cancelEdit();  
+        renderAll();  
+        showToast('রেকর্ড মুছে ফেলা হয়েছে');  
+      }  
+    }  
+  
+    function formatMoney(num) {  
+      return '৳ ' + Math.round(num).toLocaleString('en-IN');  
+    }  
+  
+    function escapeHtml(str) {  
+      return str  
+        .replace(/&/g, '&amp;')  
+        .replace(/</g, '&lt;')  
+        .replace(/>/g, '&gt;')  
+        .replace(/"/g, '&quot;')  
+        .replace(/'/g, '&#039;');  
+    }  
+  
+    function getMonthlyStats() {  
+      const key = getSelectedMonthKey();  
+      const filtered = entries.filter(item => item.date.startsWith(key));  
+  
+      let totalOtHours = 0;  
+      let totalTiffin = 0;  
+      let totalNight = 0;  
+      let absentDays = 0;  
+  
+      filtered.forEach(item => {  
+        totalOtHours += item.otHours;  
+        if (item.hasTiffin) totalTiffin += settings.tiffinRate;  
+        if (item.hasNight) totalNight += settings.nightRate;  
+        if (item.isAbsent) absentDays += 1;  
+      });  
+  
+      const totalOtPay = totalOtHours * settings.otRate;  
+      const totalAllowances = totalTiffin + totalNight;  
+      const bonus = absentDays === 0 ? settings.attendanceBonus : 0;  
+      const absentDeduction = (settings.basicSalary / 30) * absentDays;  
+      const netSalary = settings.grossSalary + totalOtPay + totalAllowances + bonus - absentDeduction;  
+  
+      return {  
+        filtered,  
+        totalOtHours,  
+        totalOtPay,  
+        totalAllowances,  
+        bonus,  
+        absentDays,  
+        absentDeduction,  
+        netSalary  
+      };  
+    }  
+  
+    function renderAll() {  
+      const title = getSelectedMonthTitle();  
+      document.getElementById('monthLabel').textContent = title;  
+      document.getElementById('monthLabelHistory').textContent = title;  
+  
+      const stats = getMonthlyStats();  
+  
+      document.getElementById('sumOtHours').textContent = `${stats.totalOtHours} ঘণ্টা`;  
+      document.getElementById('sumOtPay').textContent = formatMoney(stats.totalOtPay);  
+      document.getElementById('sumAllowances').textContent = formatMoney(stats.totalAllowances);  
+  
+      if (stats.absentDays > 0) {  
+        document.getElementById('sumBonusAbsent').innerHTML =  
+          `<span style="color:var(--danger)">-${formatMoney(stats.absentDeduction)} (${stats.absentDays} দিন)</span>`;  
+      } else {  
+        document.getElementById('sumBonusAbsent').innerHTML =  
+          `<span style="color:var(--success)">+${formatMoney(stats.bonus)} (বোনাস)</span>`;  
+      }  
+  
+      document.getElementById('sumTotalSalary').textContent = formatMoney(stats.netSalary);  
+      document.getElementById('recordCount').textContent = `${stats.filtered.length} টি`;  
+  
+      const listEl = document.getElementById('entryList');  
+      listEl.innerHTML = '';  
+  
+      if (stats.filtered.length === 0) {  
+        listEl.innerHTML = '<p style="text-align:center; color:#64748b; padding:24px 10px;">এই মাসে কোনো ওভারটাইম রেকর্ড নেই।</p>';  
+        return;  
+      }  
+  
+      stats.filtered.forEach(item => {  
+        const dayTotal = (item.otHours * settings.otRate) +  
+          (item.hasTiffin ? settings.tiffinRate : 0) +  
+          (item.hasNight ? settings.nightRate : 0);  
+  
+        let badges = '';  
+        if (item.isAbsent) {  
+          badges += `<span class="badge badge-absent">অনুপস্থিত</span>`;  
+        } else {  
+          badges += `<span class="badge badge-ot">${item.otHours} ঘণ্টা OT</span>`;  
+          if (item.hasTiffin) badges += `<span class="badge badge-tiffin">টিফিন</span>`;  
+          if (item.hasNight) badges += `<span class="badge badge-night">নাইট</span>`;  
+        }  
+  
+        const div = document.createElement('div');  
+        div.className = 'entry-item' + (item.isAbsent ? ' absent' : '');  
+        div.innerHTML = `  
+          <div>  
+            <div class="entry-date">${item.date}</div>  
+            <div>${badges}</div>  
+            ${item.note ? `<div class="entry-note">${escapeHtml(item.note)}</div>` : ''}  
+          </div>  
+          <div class="entry-right">  
+            <div class="entry-amount">${item.isAbsent ? 'কর্তন' : formatMoney(dayTotal)}</div>  
+            <div class="entry-actions">  
+              <button class="btn btn-sm btn-edit-soft" onclick="editEntry(${item.id})">এডিট</button>  
+              <button class="btn btn-sm btn-danger-soft" onclick="deleteEntry(${item.id})">মুছুন</button>  
+            </div>  
+          </div>  
+        `;  
+        listEl.appendChild(div);  
+      });  
+    }  
+  
+    function copyMonthlyReport() {  
+      const s = getMonthlyStats();  
+      const text = `📊 Overtime BD হিসাব (${getSelectedMonthTitle()})\n` +  
+        `• মোট ওভারটাইম: ${s.totalOtHours} ঘণ্টা\n` +  
+        `• ওভারটাইম টাকা: ${formatMoney(s.totalOtPay)}\n` +  
+        `• টিফিন ও নাইট বিল: ${formatMoney(s.totalAllowances)}\n` +  
+        `• হাজিরা বোনাস: ${formatMoney(s.bonus)}\n` +  
+        (s.absentDays > 0 ? `• অনুপস্থিতি: ${s.absentDays} দিন (-${formatMoney(s.absentDeduction)})\n` : '') +  
+        `• আনুমানিক মোট বেতন: ${formatMoney(s.netSalary)}`;  
+  
+      if (navigator.clipboard && navigator.clipboard.writeText) {  
+        navigator.clipboard.writeText(text).then(() => showToast('হিসাব কপি হয়েছে!'));  
+      } else {  
+        const ta = document.createElement('textarea');  
+        ta.value = text;  
+        document.body.appendChild(ta);  
+        ta.select();  
+        document.execCommand('copy');  
+        document.body.removeChild(ta);  
+        showToast('হিসাব কপি হয়েছে!');  
+      }  
+    }  
+  
+    function exportBackup() {  
+      const data = JSON.stringify({ settings, entries }, null, 2);  
+      const blob = new Blob([data], { type: 'application/json' });  
+      const url = URL.createObjectURL(blob);  
+      const a = document.createElement('a');  
+      a.href = url;  
+      a.download = `overtime-bd-backup-${getSelectedMonthKey()}.json`;  
+      a.click();  
+      URL.revokeObjectURL(url);  
+      showToast('ব্যাকআপ ফাইল ডাউনলোড হচ্ছে');  
+    }  
+  
+    function importBackup(e) {  
+      const file = e.target.files[0];  
+      if (!file) return;  
+      const reader = new FileReader();  
+      reader.onload = function(evt) {  
+        try {  
+          const data = JSON.parse(evt.target.result);  
+          if (data.settings) {  
+            settings = data.settings;  
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));  
+            loadSettingsForm();  
+          }  
+          if (Array.isArray(data.entries)) {  
+            entries = data.entries;  
+            localStorage.setItem(ENTRIES_KEY, JSON.stringify(entries));  
+          }  
+          renderAll();  
+          showToast('ব্যাকআপ রিস্টোর সম্পন্ন হয়েছে!');  
+        } catch {  
+          alert('সঠিক ব্যাকআপ ফাইল নয়!');  
+        }  
+      };  
+      reader.readAsText(file);  
+    }  
+  
+    function resetAllData() {  
+      if (confirm('সতর্কতা: আপনার সব ওভারটাইম রেকর্ড ও সেটিংস মুছে যাবে। নিশ্চিত?')) {  
+        localStorage.removeItem(SETTINGS_KEY);  
+        localStorage.removeItem(ENTRIES_KEY);  
+        settings = { ...defaultSettings };  
+        entries = [];  
+        loadSettingsForm();  
+        renderAll();  
+        showToast('সব ডেটা মুছে ফেলা হয়েছে');  
+      }  
+    }  
+  
+    // Init  
+    setTodayDateInput();  
+    loadSettingsForm();  
+    renderAll();  
+  </script>  </body>  
+</html>
